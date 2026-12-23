@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>台北一日遊｜Taipei in a Day</title>
+<meta name="claude:search" content="台北一日遊行程網頁。按時間排列的景點與捷運交通，可依人數與交通方式（捷運或計程車）試算花費。訪客可送出特別需求，主人在後台回覆，訪客用查詢碼查看。像是旅遊諮詢與行程規劃小工具。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbf7f0;--card:#fff;--ink:#2b2620;--mute:#7a7266;--acc:#d9482b;--line:#e8dfd0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1915;--card:#26221d;--ink:#f1ebe0;--mute:#a79f90;--acc:#ff7a59;--line:#3a342c}}
+:root[data-theme="dark"]{--bg:#1c1915;--card:#26221d;--ink:#f1ebe0;--mute:#a79f90;--acc:#ff7a59;--line:#3a342c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:30px;margin:8px 0 4px}h2{font-size:20px;margin:34px 0 12px;border-left:4px solid var(--acc);padding-left:10px}
+.sub{color:var(--mute);margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.step{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.stop{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;transition:opacity .2s}
+.stop.dim{opacity:.35}
+.time{font-weight:700;color:var(--acc);min-width:52px}
+.stop b{display:block}.stop small{color:var(--mute);display:block}
+.tip{font-size:13px;color:var(--mute);margin-top:2px}
+.leg{margin:4px 0 4px 26px;padding-left:14px;border-left:2px dashed var(--line);font-size:13px;color:var(--mute)}
+.sum{background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:14px 16px;margin-top:14px}
+.sum div{display:flex;justify-content:space-between}
+.sum .big{font-weight:700;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+form,.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:90px}
+button.go{margin-top:14px;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 20px;font:inherit;cursor:pointer}
+.msg{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px dashed var(--acc)}
+.req{border-top:1px solid var(--line);padding:12px 0}.req:first-child{border-top:0}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--line)}
+.tag.done{background:#2e8b57;color:#fff}
+.hint{font-size:13px;color:var(--mute)}
+.top{display:flex;justify-content:flex-end}
+.link{background:none;border:0;color:var(--mute);cursor:pointer;font:inherit;text-decoration:underline}
+ul.tips{margin:0;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><button class="link" id="ownerBtn">主人後台</button></div>
+<h1>🏮 台北一日遊</h1>
+<p class="sub">第一次來台灣？跟著這份行程走就對了。全程以捷運為主，從早餐玩到夜市。</p>
+
+<h2>① 先設定人數與交通方式</h2>
+<div class="row">
+  <span>人數</span>
+  <button class="step" id="minus" aria-label="減少">−</button><b id="nTxt">2</b><button class="step" id="plus" aria-label="增加">+</button>
+  <span style="margin-left:12px">交通</span>
+  <button class="chip on" data-m="mrt">🚇 捷運</button>
+  <button class="chip" data-m="taxi">🚕 計程車</button>
+</div>
+
+<h2>② 一日行程</h2>
+<div class="row" id="tags"></div>
+<div id="stops"></div>
+<div class="sum" id="sum"></div>
+<p class="hint">價格為約略估計，實際以現場為準。計程車以每車最多 4 人計算。</p>
+
+<h2>③ 小提醒</h2>
+<div class="box"><ul class="tips">
+<li>買一張<b>悠遊卡</b>，搭捷運、公車、便利商店都能用。</li>
+<li>下雨備案：把象山步道換成誠品書店或台北 101 購物中心。</li>
+<li>夜市多收現金，建議帶 NT$500 以上的零錢。</li>
+<li>阜杭豆漿週一公休；中正紀念堂衛兵交接整點進行。</li>
+</ul></div>
+
+<h2>④ 有特別需求嗎？</h2>
+<form id="reqForm">
+  <div class="hint" id="snap"></div>
+  <label>暱稱</label><input id="fName" required maxlength="30">
+  <label>預計旅遊日期（選填）</label><input id="fDate" type="date">
+  <label>你的預算（每人，新台幣，選填）</label><input id="fBud" type="number" min="0" placeholder="例如 1500">
+  <div class="hint" id="budHint"></div>
+  <label>想額外調整什麼？</label><textarea id="fMsg" required maxlength="500" placeholder="例如：吃素、帶小孩、想加購物行程…"></textarea>
+  <button class="go" type="submit">送出需求</button>
+  <div class="hint">請勿填寫電話或住址，回覆請用查詢碼查看。</div>
+  <div class="msg" id="sent" hidden></div>
+</form>
+
+<h2>⑤ 查看回覆</h2>
+<div class="box">
+  <label style="margin-top:0">輸入查詢碼</label>
+  <input id="codeIn" placeholder="例如 TP-4821">
+  <button class="go" id="checkBtn" type="button">查詢</button>
+  <div class="msg" id="result" hidden></div>
+</div>
+
+<div id="admin" hidden>
+  <h2>主人後台：回覆客人</h2>
+  <div class="box" id="adminBox"></div>
+</div>
+</main>
+
+<script>
+const S=[
+ {t:"08:30",e:"🥣",n:"阜杭豆漿",d:"善導寺站 5 號出口｜鹹豆漿＋厚燒餅",c:120,tags:["food"],tip:"人多要排隊，週一公休"},
+ {t:"10:00",e:"🏛",n:"中正紀念堂",d:"中正紀念堂站｜自由廣場、衛兵交接",c:0,tags:["culture"],tip:"整點有衛兵交接儀式，免費參觀"},
+ {t:"12:00",e:"🥟",n:"永康街午餐",d:"東門站｜小籠包、牛肉麵、芒果冰",c:450,tags:["food"],tip:"午餐時段需候位，可先抽號碼牌"},
+ {t:"14:00",e:"🏙",n:"台北 101",d:"台北101／世貿站｜購物、89 樓觀景台",c:600,tags:["culture"],tip:"觀景台約 NT$600，可線上先訂票"},
+ {t:"16:30",e:"⛰",n:"象山步道",d:"象山站｜登頂看台北夕陽",c:0,tags:["nature"],tip:"約 30 分鐘登頂，日落時間依季節調整，記得帶水"},
+ {t:"19:00",e:"🍢",n:"饒河街夜市",d:"松山站 5 號出口｜福州世祖胡椒餅、藥燉排骨、慈祐宮",c:350,tags:["food","night"],tip:"胡椒餅常要排隊，攤販多收現金"}
+];
+// 各段交通：捷運（票價、分鐘）／計程車（整車車資、分鐘）
+const L=[
+ {r:"善導寺 → 中正紀念堂：藍線到台北車站，轉紅線",f:25,m:20,tf:120,tm:15},
+ {r:"中正紀念堂 → 永康街：紅線坐 1 站到東門",f:20,m:10,tf:90,tm:8},
+ {r:"永康街 → 台北 101：紅線直達台北101／世貿",f:30,m:20,tf:170,tm:20},
+ {r:"台北 101 → 象山：紅線 1 站，出站即登山口",f:20,m:10,tf:100,tm:8},
+ {r:"象山 → 饒河街夜市：紅線到中正紀念堂，轉綠線到松山站",f:35,m:40,tf:230,tm:25}
+];
+const TG={all:"全部",food:"🍜 美食",culture:"🏛 文化",nature:"⛰ 自然",night:"🌙 夜市"};
+let n=2,mode="mrt",tag="all";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"NT$ "+Math.round(v).toLocaleString("en-US");
+
+function calc(){
+  const food=S.reduce((a,s)=>a+s.c,0)*n;
+  const trans=mode==="mrt"?L.reduce((a,l)=>a+l.f,0)*n:L.reduce((a,l)=>a+l.tf,0)*Math.ceil(n/4);
+  const mins=L.reduce((a,l)=>a+(mode==="mrt"?l.m:l.tm),0);
+  const total=food+trans;
+  return {food,trans,mins,total,per:total/n};
+}
+function render(){
+  $("nTxt").textContent=n;
+  document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+  document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===tag));
+  let h="";
+  S.forEach((s,i)=>{
+    if(i>0){const l=L[i-1];const mm=mode==="mrt"?l.m:l.tm;
+      h+=`<div class="leg">${mode==="mrt"?"🚇":"🚕"} ${l.r}｜約 ${mm} 分｜${mode==="mrt"?"每人 "+money(l.f):"整車約 "+money(l.tf)}</div>`}
+    const dim=tag!=="all"&&!s.tags.includes(tag);
+    h+=`<div class="stop ${dim?"dim":""}"><div class="time">${s.t}</div><div><b>${s.e} ${s.n}</b><small>${s.d}</small><div class="tip">💡 ${s.tip}｜每人約 ${money(s.c)}</div></div></div>`;
+  });
+  $("stops").innerHTML=h;
+  const c=calc();
+  $("sum").innerHTML=`<div><span>餐飲與門票（${n} 人）</span><span>${money(c.food)}</span></div>
+  <div><span>${mode==="mrt"?"捷運":"計程車"}交通（約 ${c.mins} 分鐘）</span><span>${money(c.trans)}</span></div>
+  <div class="big"><span>合計</span><span>${money(c.total)}</span></div>
+  <div><span>平均每人</span><span>${money(c.per)}</span></div>`;
+  $("snap").textContent=`目前試算：${n} 人、${mode==="mrt"?"捷運":"計程車"}、每人約 ${money(c.per)}（會一起送給主人）`;
+  budHint();
+}
+function budHint(){
+  const b=Number($("fBud").value),c=calc();
+  $("budHint").textContent=!b?"":(b>=c.per?"你的預算足夠完成這份行程。":"預算低於預估，建議告訴主人，一起調整行程。");
+}
+$("plus").onclick=()=>{if(n<12){n++;render()}};
+$("minus").onclick=()=>{if(n>1){n--;render()}};
+document.querySelector(".row").onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;render()}};
+$("tags").innerHTML=Object.entries(TG).map(([k,v])=>`<button class="chip" data-t="${k}">${v}</button>`).join("");
+$("tags").onclick=e=>{if(e.target.dataset.t){tag=e.target.dataset.t;render()}};
+$("fBud").oninput=budHint;
+render();
+
+/* ---- 資料儲存：有雲端資料庫時存雲端，否則存在這台瀏覽器 ---- */
+let db=null,isOwner=false;
+const LS="tp_requests";
+function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return{}}}
+function lsSet(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
+const store={
+ async save(code,data){ if(db){await db.doc("requests/"+code).set(data)}else{const o=lsGet();o[code]=data;lsSet(o)} },
+ async get(code){ if(db){const s=await db.doc("requests/"+code).get();return s.exists?s.data():null} return lsGet()[code]||null },
+ async all(){ if(db){const s=await db.collection("requests").get();return s.docs.map(d=>({code:d.id,...d.data()}))} return Object.entries(lsGet()).map(([code,v])=>({code,...v})) },
+ async reply(code,text){ const p={reply:text,repliedAt:Date.now()}; if(db){await db.doc("requests/"+code).update(p)}else{const o=lsGet();Object.assign(o[code],p);lsSet(o)} }
+};
+(async()=>{
+  try{ if(typeof claude!=="undefined"){ db=await claude.use("db"); const u=await claude.use("user"); isOwner=!!(u&&await u.isOwner()); } }catch(e){db=null}
+})();
+
+/* ---- 客人送出需求 ---- */
+$("reqForm").onsubmit=async e=>{
+  e.preventDefault();
+  const code="TP-"+Math.floor(1000+Math.random()*9000), c=calc();
+  const data={name:$("fName").value.trim(),date:$("fDate").value,people:n,mode:mode==="mrt"?"捷運":"計程車",est:Math.round(c.per),budget:$("fBud").value,msg:$("fMsg").value.trim(),at:Date.now(),reply:""};
+  try{
+    await store.save(code,data);
+    $("sent").hidden=false;
+    $("sent").innerHTML="已收到！你的查詢碼是 <b>"+code+"</b>，請記下來，稍後可在下方查看回覆。";
+    $("fMsg").value="";
+  }catch(err){$("sent").hidden=false;$("sent").textContent="送出失敗，請稍後再試。"}
+};
+
+/* ---- 客人查詢回覆 ---- */
+$("checkBtn").onclick=async()=>{
+  const code=$("codeIn").value.trim().toUpperCase(), box=$("result");
+  box.hidden=false;
+  if(!code){box.textContent="請輸入查詢碼。";return}
+  try{
+    const r=await store.get(code);
+    if(!r){box.textContent="找不到這個查詢碼。";return}
+    box.innerHTML="<b>你的需求：</b>"+esc(r.msg)+"<br><br>"+(r.reply?"<b>主人回覆：</b>"+esc(r.reply):"主人還沒有回覆，請稍後再查。");
+  }catch(err){box.textContent="查詢失敗，請稍後再試。"}
+};
+
+/* ---- 主人後台 ---- */
+async function loadAdmin(){
+  const list=(await store.all()).sort((a,b)=>b.at-a.at);
+  $("adminBox").innerHTML=list.length?list.map(r=>`<div class="req">
+    <b>${esc(r.code)}</b> ${esc(r.name)}　<span class="tag ${r.reply?"done":""}">${r.reply?"已回覆":"待回覆"}</span>
+    <div class="hint">${esc(r.people)} 人｜${esc(r.mode)}｜預估每人 NT$${esc(r.est)}｜預算 ${esc(r.budget||"未填")}｜日期 ${esc(r.date||"未填")}</div>
+    <div>${esc(r.msg)}</div>
+    <textarea data-c="${esc(r.code)}" placeholder="輸入回覆…">${esc(r.reply||"")}</textarea>
+    <button class="go" data-send="${esc(r.code)}">送出回覆</button></div>`).join(""):"目前沒有客人需求。";
+}
+$("adminBox").onclick=async e=>{
+  const c=e.target.dataset.send;if(!c)return;
+  const t=document.querySelector(`textarea[data-c="${c}"]`).value.trim();
+  if(!t)return;
+  try{await store.reply(c,t);await loadAdmin()}catch(err){e.target.textContent="失敗，再試一次"}
+};
+$("ownerBtn").onclick=async()=>{
+  if(db&&isOwner){$("admin").hidden=false;await loadAdmin();return}
+  if($("pinRow"))return;
+  // 本機模式：簡單密碼（僅示範，不是真正的安全機制）
+  const d=document.createElement("div");d.id="pinRow";d.className="box";
+  d.innerHTML='<label style="margin-top:0">後台密碼（示範：1234）</label><input id="pinIn" type="password"><button class="go" id="pinGo" type="button">進入</button>';
+  $("admin").before(d);
+  $("pinGo").onclick=async()=>{if($("pinIn").value==="1234"){d.remove();$("admin").hidden=false;await loadAdmin()}else{$("pinIn").value=""}};
+};
+</script>
+</body>
+</html>
